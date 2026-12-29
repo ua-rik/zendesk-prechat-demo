@@ -32,5 +32,9 @@ code, pre { font: 13px/1.45 ui-monospace, monospace; }
 /* Demo only: the form popup sits next to the debug panel instead of covering it. */
 @media (min-width: 1001px) {
   #zp-debug { z-index: 999995; }  /* above the popup backdrop (z-index 999990) */
-  body:has(#zp-debug) .zp-overlay { padding-right: calc(480px + max(0px, (100vw - 1240px) / 2)); }
+  /* center the popup over the left block: page side margin on the left, panel + gap + margin on the right */
+  body:has(#zp-debug) .zp-overlay { padding-left: max(24px, (100vw - 1240px) / 2);
+                                    padding-right: calc(480px + max(24px, (100vw - 1240px) / 2)); }
 }
+#zp-debug #zp-form td { white-space: pre-wrap; }
+#zp-debug #zp-form tr:first-child td { color: #7bd389; }

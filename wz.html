@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WinZip support</title>
-<link rel="stylesheet" href="site.css?v=c011f91e">
+<link rel="stylesheet" href="site.css?v=c11c2c6a">
 <link rel="stylesheet" href="prechat.css?v=c007a31d">
 </head>
 <body>
@@ -75,18 +75,40 @@
     }
   });
 
+  /* Form (live): field | what the visitor sees | what goes to Zendesk. */
   function readForm() {
     var form = document.querySelector(".zp-form");
     if (!form) return;
-    var out = [];
+    var p = window.ZendeskPrechat && ZendeskPrechat.preview ? ZendeskPrechat.preview() : null;
+    var norm = function (x) { return String(x || "").toLowerCase().replace(/[^a-z0-9]+/g, ""); };
+    function toZendesk(label, extra) {
+      if (!p) return "";
+      var out = extra ? extra.slice() : [];
+      p.ticketFields.forEach(function (f) {
+        if (norm(p.fieldSources[f.id]) === norm(label)) out.push("field " + p.fieldNames[f.id] + " = " + f.value);
+      });
+      var key = String(label).toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+      if (key === "product_group") out.unshift("metadata product_group = " + p.metadata.product_group);
+      else if (key in p.metadata) out.push("metadata " + key + " = " + p.metadata[key]);
+      return out.join("\n");
+    }
+    var out = [["Field", "Visitor sees", "Sent to Zendesk"]];
+    var badge = form.querySelector(".zp-badge");
+    if (badge && p) out.push(["Product group", badge.textContent, toZendesk("Product group")]);
     form.querySelectorAll(".zp-field").forEach(function (w) {
       if (w.hidden) return;
       var input = w.querySelector("input, select, textarea");
       var label = w.querySelector(".zp-label").textContent.replace(" (optional)", "");
-      var v = input.type === "checkbox" ? (input.checked ? "yes" : "") :
-              input.tagName === "SELECT" && input.selectedIndex > 0 ? input.options[input.selectedIndex].text + " [" + input.value + "]" :
-              input.tagName === "SELECT" ? "" : input.value;
-      out.push([label, v]);
+      var seen = input.type === "checkbox" ? (input.checked ? "Yes" : "") :
+                 input.tagName === "SELECT" ? (input.selectedIndex > 0 ? input.options[input.selectedIndex].text : "") : input.value;
+      var sent = "";
+      if (input.name === "name") sent = toZendesk("Name", p ? ["metadata customer_name = " + p.metadata.customer_name]
+          .concat(p.metadata.full_name ? ["metadata full_name = " + p.metadata.full_name] : []) : []);
+      else if (input.name === "email") sent = p ? "metadata customer_email = " + p.metadata.customer_email : "";
+      else if (input.name === "message") sent = seen ? "first message (Problem: ...)" : "";
+      else if (input.name === "group") sent = p ? "metadata product_group = " + p.metadata.product_group : "";
+      else if (seen) sent = toZendesk(label);
+      out.push([label, seen, sent]);
     });
     rows($("zp-form"), out);
   }
@@ -99,6 +121,6 @@
 </script>
 
 </div>
-<script src="prechat.js?v=b4ab474d" data-group="wz" defer></script>
+<script src="prechat.js?v=9020dd86" data-group="wz" defer></script>
 </body>
 </html>

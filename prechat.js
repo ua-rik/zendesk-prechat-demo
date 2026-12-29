@@ -82,26 +82,27 @@ window.ZendeskPrechatForms = {"source":"RT webform createmeta snapshot (apps/cus
   var VERSION_TAGS = ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "x6", "any"];
 
   /*
-   * Each entry: {id, name, value(ctx)} where ctx = {group, answers, name, email, productLabel}.
+   * Each entry: {id, name, from, value(ctx)} where ctx = {group, answers, name, email, productLabel};
+   * `from` is the form field label the value comes from (shown in debug views only).
    * value() returns the exact value Zendesk expects (option tag for a drop-down,
    * text, number, true/false) or null to leave the field out.
    */
   // Sandbox (thecorel1793726030): the field ids from the Zendesk setup instructions.
   var DEFAULT_TICKET_FIELDS = [
-    { id: "56464943565972", name: "Product name (text)",
+    { id: "56464943565972", name: "Product name (text)", from: "Product",
       value: function (c) { return c.productLabel || null; } },
-    { id: "55264178402324", name: "Corel product name",
+    { id: "55264178402324", name: "Corel product name", from: "Product",
       value: function (c) {
         return corelProductTag(c.productLabel) || CORE_PRODUCT_BY_GROUP[c.group.id] || "other_corel_product";
       } },
-    { id: "56855230513812", name: "Product (CorelDRAW)",
+    { id: "56855230513812", name: "Product (CorelDRAW)", from: "Product",
       value: function (c) { return c.group.id === "coreldraw" ? coreldrawProductTag(c.productLabel) : null; } },
-    { id: "56855513626900", name: "Version",
+    { id: "56855513626900", name: "Version", from: "Version",
       value: function (c) {
         var v = norm(c.answers.version && c.answers.version.display);
         return VERSION_TAGS.indexOf(v) >= 0 ? v : null;
       } },
-    { id: "56855560840724", name: "OS",
+    { id: "56855560840724", name: "OS", from: "OS",
       value: function (c) {
         var os = norm(c.answers.os && c.answers.os.display);
         var hit = ["windows", "mac", "ios", "android"].filter(function (t) { return os.indexOf(t) === 0; })[0];
@@ -147,19 +148,19 @@ window.ZendeskPrechatForms = {"source":"RT webform createmeta snapshot (apps/cus
   }
 
   var PRODUCTION_TICKET_FIELDS = [
-    { id: "55619504988564", name: "Name", value: function (c) { return c.name || null; } },
-    { id: "55423856957588", name: "Corel Products", value: function (c) { return PROD_FAMILY_BY_GROUP[c.group.id] || null; } },
-    { id: "*product*", name: "Product (family product field)", dynamicId: true,
+    { id: "55619504988564", name: "Name", from: "Name", value: function (c) { return c.name || null; } },
+    { id: "55423856957588", name: "Corel Products", from: "Product group", value: function (c) { return PROD_FAMILY_BY_GROUP[c.group.id] || null; } },
+    { id: "*product*", name: "Product (family product field)", from: "Product", dynamicId: true,
       value: function (c) {
         var f = PROD_PRODUCT_FIELDS[c.group.id];
         var tag = f && f[1](c.productLabel);
         return tag ? { id: f[0], value: tag } : null;
       } },
-    { id: "55423992401684", name: "Issue Type",
+    { id: "55423992401684", name: "Issue Type", from: "Issue Type",
       value: function (c) { return c.group.id === "winzip" ? null : prodIssueType(answerByLabel(c, "Issue Type")); } },
-    { id: "55559557362068", name: "WinZip Issue Type",
+    { id: "55559557362068", name: "WinZip Issue Type", from: "Issue Type",
       value: function (c) { return c.group.id === "winzip" ? prodWinzipIssue(answerByLabel(c, "Issue Type")) : null; } },
-    { id: "55424055742612", name: "OS",
+    { id: "55424055742612", name: "OS", from: "OS",
       value: function (c) {
         var os = norm(c.answers.os && c.answers.os.display);
         var ver = norm(c.answers.os_version && c.answers.os_version.display);
@@ -167,7 +168,7 @@ window.ZendeskPrechatForms = {"source":"RT webform createmeta snapshot (apps/cus
         if (os.indexOf("windows") === 0) return ver.indexOf("windows8") === 0 ? "windows___windows_8" : "windows";
         return null;
       } },
-    { id: "55619210439444", name: "Serial Number / Order #",
+    { id: "55619210439444", name: "Serial Number / Order #", from: "Serial Number / Order#",
       value: function (c) { return answerByLabel(c, "Serial Number / Order#") || null; } }
   ];
   var FIELD_SETS = { sandbox: DEFAULT_TICKET_FIELDS, production: PRODUCTION_TICKET_FIELDS };
@@ -393,7 +394,7 @@ window.ZendeskPrechatForms = {"source":"RT webform createmeta snapshot (apps/cus
     var ctx = { group: group, answers: byId, name: name, email: email,
                 productLabel: byId.product ? byId.product.display : group.label };
 
-    var ticketFields = [], fieldNames = {};
+    var ticketFields = [], fieldNames = {}, fieldSources = {};
     fieldSet().forEach(function (f) {
       var v;
       try { v = f.value(ctx); } catch (e) { v = null; }
@@ -401,6 +402,7 @@ window.ZendeskPrechatForms = {"source":"RT webform createmeta snapshot (apps/cus
       var id = String(f.dynamicId ? v.id : f.id);  // a dynamic id depends on the group
       ticketFields.push({ id: id, value: f.dynamicId ? v.value : v });
       fieldNames[id] = f.name;
+      fieldSources[id] = f.from || "";
     });
 
     var metadata = { source: "prechat_form", product_group: codeOf(group.id),
@@ -414,7 +416,8 @@ window.ZendeskPrechatForms = {"source":"RT webform createmeta snapshot (apps/cus
     var lines = ["Product group: " + group.label];
     answers.forEach(function (a) { lines.push(a.label + ": " + a.display); });
     lines.push("Problem: " + message);
-    return { group: group.id, ticketFields: ticketFields, fieldNames: fieldNames, metadata: metadata,
+    return { group: group.id, ticketFields: ticketFields, fieldNames: fieldNames, fieldSources: fieldSources,
+             metadata: metadata,
              prompt: lines.join("\n") };
   }
 
@@ -625,6 +628,13 @@ window.ZendeskPrechatForms = {"source":"RT webform createmeta snapshot (apps/cus
     if (first && this.inputs[first]) this.inputs[first].input.focus();
   };
 
+  /* The payload the current answers would send (errors ignored); for debug views. */
+  PrechatForm.prototype.preview = function () {
+    if (!this.group) return null;
+    var r = this.validate();
+    return buildPayload(this.group, r.answers, r.name, r.email, r.message);
+  };
+
   PrechatForm.prototype.send = function () {
     var self = this;
     var r = this.validate();
@@ -763,5 +773,6 @@ window.ZendeskPrechatForms = {"source":"RT webform createmeta snapshot (apps/cus
   });
 
   ZendeskPrechat.openForm = show;
+  ZendeskPrechat.preview = function () { return ui ? ui.form.preview() : null; };  // debug views
   ZendeskPrechat.closeForm = hide;
 })();
