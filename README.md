@@ -1,0 +1,26 @@
+# Zendesk pre-chat form: demo site
+
+Plain static pages. Each product page loads one script, `prechat.js`, with its product group:
+
+```html
+<a href="#" data-prechat-open>Contact support</a>
+<script src="prechat.js" data-group="coreldraw" defer></script>
+```
+
+**Contact support** opens the pre-chat form in a popup (name, e-mail, product, OS, version,
+issue type, problem). **Start chat** sets the ticket fields (`conversationFields`) and the
+conversation metadata (`conversationMetadata`) and opens the native Zendesk Web Widget, with the
+form summary sent as the visitor's first message.
+
+* `index.html`: links to all product pages.
+* `<group>.html`: one page per product group; only the `data-group` value differs.
+* `prechat.js`: all logic and the product data; generated, do not edit by hand.
+
+Script attributes: `data-group` (omit: the visitor picks the group), `data-widget-key`
+(default: production Corel widget), `data-account` (`production` or `sandbox` field ids).
+Add `?prechat=dry` to a page URL to run without Zendesk (calls go to the browser console).
+
+The widget is the **production** Corel widget: a submitted form starts a real chat and ticket.
+The site's domain must be allowed in the widget's security settings in Zendesk Admin Center.
+
+Product groups: `winzip` (WinZip), `winziputilities` (WinZip Utilities), `coreldraw` (CorelDRAW), `paintshoppro` (PaintShop Pro), `painterartist` (Corel Painter), `videostudiopro` (VideoStudio), `aftershotpro` (AfterShot Pro), `wordperfect` (WordPerfect), `photomirage` (PhotoMirage), `gravit` (Gravit Designer), `roxio` (Roxio), `pinnacle` (Pinnacle), `windvdpro` (WinDVD), `simplestar` (SimpleStar), `reviversoft` (ReviverSoft), `corel` (Corel (other)).
