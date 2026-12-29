@@ -10,6 +10,12 @@
 <h1>AfterShot Pro</h1>
 <p>Need help with AfterShot Pro? Our support team is here for you.</p>
 <p><a href="#" data-prechat-open>Contact support</a></p>
+<hr>
+<h2>Add this chat to your page</h2>
+<p>Paste the code where the link should appear. The link opens the form; the script loads it.</p>
+<pre id="embed-code">&lt;p&gt;&lt;a href=&quot;#&quot; data-prechat-open&gt;Contact support&lt;/a&gt;&lt;/p&gt;
+&lt;script src=&quot;https://ua-rik.github.io/zendesk-prechat-demo/prechat.js&quot; data-group=&quot;aftershotpro&quot; defer&gt;&lt;/script&gt;</pre>
+<button type="button" onclick="navigator.clipboard.writeText(document.getElementById('embed-code').textContent);this.textContent='Copied'">Copy</button>
 <!-- Debug panel: what the pre-chat script does. Not needed on a real site. -->
 <style>
 #zp-debug{position:fixed;top:0;right:0;width:420px;height:100%;overflow:auto;box-sizing:border-box;padding:8px;border-left:1px solid #999;background:#f7f7f7;font:12px/1.35 monospace}

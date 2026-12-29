@@ -372,6 +372,9 @@ window.ZendeskPrechatForms = {"source":"RT webform createmeta snapshot (apps/cus
   }
 
   // ------------------------------------------------------------------ payload
+  // metadata.product_group: a fixed code where one is agreed, else the group label.
+  var PRODUCT_GROUP_CODES = { coreldraw: "cdgs" };
+
   function slug(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, ""); }
 
   function buildPayload(group, answers, name, email, message) {
@@ -390,7 +393,8 @@ window.ZendeskPrechatForms = {"source":"RT webform createmeta snapshot (apps/cus
       fieldNames[id] = f.name;
     });
 
-    var metadata = { source: "prechat_form", product_group: group.label, product_group_id: group.id,
+    var metadata = { source: "prechat_form", product_group: PRODUCT_GROUP_CODES[group.id] || group.label,
+                     product_group_id: group.id,
                      customer_name: name, customer_email: email };
     answers.forEach(function (a) {
       var key = slug(a.label) || slug(a.id);
