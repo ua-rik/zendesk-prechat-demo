@@ -8,19 +8,18 @@
 <link rel="stylesheet" href="prechat.css">
 </head>
 <body>
+<div class="page">
 <main>
 <p><a href="index.html">All products</a></p>
 <h1>ReviverSoft</h1>
 <p>Need help with ReviverSoft? Our support team is here for you.</p>
 <p><a class="cta" href="#" data-prechat-open>Contact support</a></p>
-<h2>Add this chat to your page</h2>
-<p>Paste the code where the link should appear. The script builds the form; the look comes only from CSS (<code>.zp-*</code> classes, see prechat.css).</p>
-<pre id="embed-code">&lt;!-- Optional default look; your designers can replace it with their own CSS --&gt;
-&lt;link rel=&quot;stylesheet&quot; href=&quot;https://ua-rik.github.io/zendesk-prechat-demo/prechat.css&quot;&gt;
-
+<div class="embed">
+<div class="embed-head"><span>Embed code</span><button type="button" class="copy" onclick="navigator.clipboard.writeText(document.getElementById('embed-code').textContent);this.textContent='Copied'">Copy</button></div>
+<pre id="embed-code">&lt;link rel=&quot;stylesheet&quot; href=&quot;https://ua-rik.github.io/zendesk-prechat-demo/prechat.css&quot;&gt; &lt;!-- optional: default look --&gt;
 &lt;p&gt;&lt;a href=&quot;#&quot; data-prechat-open&gt;Contact support&lt;/a&gt;&lt;/p&gt;
 &lt;script src=&quot;https://ua-rik.github.io/zendesk-prechat-demo/prechat.js&quot; data-group=&quot;reviversoft&quot; defer&gt;&lt;/script&gt;</pre>
-<button type="button" class="copy" onclick="navigator.clipboard.writeText(document.getElementById('embed-code').textContent);this.textContent='Copied'">Copy</button>
+</div>
 </main>
 <!-- Debug panel: what the pre-chat script does. Not needed on a real site. -->
 <aside id="zp-debug">
@@ -99,6 +98,7 @@
 })();
 </script>
 
+</div>
 <script src="prechat.js" data-group="reviversoft" defer></script>
 </body>
 </html>
