@@ -28,3 +28,9 @@ code, pre { font: 13px/1.45 ui-monospace, monospace; }
 #zp-debug table { border-collapse: collapse; width: 100%; }
 #zp-debug td { padding: 3px 5px; border: 1px solid #2c3631; vertical-align: top; word-break: break-word; }
 #zp-debug pre { margin: 0; padding: 6px; white-space: pre-wrap; word-break: break-word; background: #0d110f; border-radius: 4px; }
+
+/* Demo only: the form popup sits next to the debug panel instead of covering it. */
+@media (min-width: 1001px) {
+  #zp-debug { z-index: 999995; }  /* above the popup backdrop (z-index 999990) */
+  body:has(#zp-debug) .zp-overlay { padding-right: calc(480px + max(0px, (100vw - 1240px) / 2)); }
+}
