@@ -149,7 +149,7 @@ window.ZendeskPrechatForms = {"source":"RT webform createmeta snapshot (apps/cus
   var PRODUCTION_TICKET_FIELDS = [
     { id: "55619504988564", name: "Name", value: function (c) { return c.name || null; } },
     { id: "55423856957588", name: "Corel Products", value: function (c) { return PROD_FAMILY_BY_GROUP[c.group.id] || null; } },
-    { id: "*product*", name: "<family> Products", dynamicId: true,
+    { id: "*product*", name: "Product (family product field)", dynamicId: true,
       value: function (c) {
         var f = PROD_PRODUCT_FIELDS[c.group.id];
         var tag = f && f[1](c.productLabel);
@@ -182,6 +182,9 @@ window.ZendeskPrechatForms = {"source":"RT webform createmeta snapshot (apps/cus
       try { cfg.onLog(kind, detail); } catch (e) { /* logging must not break the flow */ }
     }
     if (window.console && console.debug) console.debug("[prechat]", kind, detail === undefined ? "" : detail);
+    try {  // pages can listen: window.addEventListener("zendesk-prechat", e => e.detail)
+      window.dispatchEvent(new CustomEvent("zendesk-prechat", { detail: { kind: kind, detail: detail, time: new Date() } }));
+    } catch (e) { /* old browsers: no CustomEvent constructor */ }
   }
 
   // ------------------------------------------------------------------ Zendesk widget
@@ -267,6 +270,84 @@ window.ZendeskPrechatForms = {"source":"RT webform createmeta snapshot (apps/cus
     });
   }
 
+  /*
+   * Conversation events, hooked once before the widget opens. Opening the widget starts a
+   * conversation and the AI agent greets; the form summary is sent after the greeting, into
+   * that conversation (as in the Zendesk developers' template).
+   */
+  var GREETING_TIMEOUT_MS = 12000;
+  var GREETING_QUIET_MS = 1500;  // greeting is complete when the bot is quiet this long
+  var conv = { hooked: false, waiter: null };
+
+  function hookConversationEvents(zE) {
+    if (conv.hooked) return;
+    conv.hooked = true;
+    zeSafe(zE, ["messenger:on", "conversationStarted", function (e) {
+      var id = e && e.payload && e.payload.conversation && e.payload.conversation.id;
+      log("event", { conversationStarted: id });
+      if (conv.waiter) conv.waiter.started(id);
+    }]);
+    zeSafe(zE, ["messenger:on", "messagesShown", function (e) {
+      var p = (e && e.payload) || {};
+      var id = p.conversation && p.conversation.id;
+      var roles = (p.messages || []).map(function (m) { return m.role; });
+      log("event", { messagesShown: id, roles: roles });
+      if (conv.waiter) conv.waiter.shown(id, p.messages || []);
+    }]);
+  }
+
+  /* Resolves {conversationId, userSent} after the greeting, or {} after the timeout. */
+  function waitForGreeting() {
+    if (!cfg.widgetKey) return Promise.resolve({ conversationId: "dry-run-conversation" });
+    return new Promise(function (resolve) {
+      var startedId = null, shownId = null, seen = {}, business = 0, quiet = null;
+      function finish(result, why) {
+        clearTimeout(timer); clearTimeout(quiet); conv.waiter = null;
+        log("greeting", why);
+        resolve(result);
+      }
+      var timer = setTimeout(function () {
+        // No new conversation reported: use the one on screen (returning visitor), if any.
+        finish(shownId ? { conversationId: shownId } : {}, "no greeting in " + GREETING_TIMEOUT_MS / 1000 + " s");
+      }, GREETING_TIMEOUT_MS);
+      conv.waiter = {
+        started: function (id) { startedId = id; },
+        shown: function (id, messages) {
+          shownId = id || shownId;
+          if (startedId && id !== startedId) return;
+          messages.forEach(function (m) {
+            if (seen[m.id]) return;
+            seen[m.id] = true;
+            if (m.role === "user") return finish({ conversationId: id, userSent: true }, "visitor already wrote");
+            if (m.role === "business") business += 1;
+          });
+          if (business && conv.waiter) {
+            clearTimeout(quiet);
+            quiet = setTimeout(function () { finish({ conversationId: id }, "greeting received (" + business + " messages)"); }, GREETING_QUIET_MS);
+          }
+        }
+      };
+    });
+  }
+
+  function sendFirstMessage(zE, payload, greeting) {
+    var content = { type: "text", text: payload.prompt };
+    if (greeting.userSent) return log("widget", "visitor already wrote in the chat: summary not sent");
+    if (greeting.conversationId) {
+      return new Promise(function (resolve) {
+        log("zE", ["messenger", "sendMessage", { content: content }, greeting.conversationId]);
+        try {
+          zE("messenger", "sendMessage", { content: content }, greeting.conversationId, function (err) {
+            log(err ? "error" : "callback", err ? "sendMessage: " + (err.message || err) : "sendMessage");
+            resolve();
+          });
+        } catch (e) { log("error", "sendMessage: " + e.message); resolve(); }
+      });
+    }
+    // No conversation id at all: let the widget start one with the summary.
+    zeSafe(zE, ["messenger:ui", "newConversation", { message: { content: content } }]);
+  }
+
   /* Steps 2-5 of the Zendesk setup instructions. */
   function startChat(payload) {
     return loadWidget().then(function (zE) {
@@ -279,11 +360,13 @@ window.ZendeskPrechatForms = {"source":"RT webform createmeta snapshot (apps/cus
             // No options: render({mode: "normal"}) leaves the widget hidden (tested 2026-12-21).
             zeSafe(zE, ["messenger", "render"]);
           }
-          return openWidget(zE);
+          hookConversationEvents(zE);
+          var greeting = waitForGreeting();  // listen before opening: the greeting comes on open
+          return openWidget(zE).then(function () { return greeting; });
         })
-        .then(function () {
+        .then(function (greeting) {
           if (cfg.sendPrompt === false) return log("widget", "sendPrompt: false, first message not sent");
-          zeSafe(zE, ["messenger:ui", "newConversation", { message: { content: { type: "text", text: payload.prompt } } }]);
+          return sendFirstMessage(zE, payload, greeting);
         });
     });
   }
@@ -297,13 +380,14 @@ window.ZendeskPrechatForms = {"source":"RT webform createmeta snapshot (apps/cus
     var ctx = { group: group, answers: byId, name: name, email: email,
                 productLabel: byId.product ? byId.product.display : group.label };
 
-    var ticketFields = [];
+    var ticketFields = [], fieldNames = {};
     fieldSet().forEach(function (f) {
       var v;
       try { v = f.value(ctx); } catch (e) { v = null; }
       if (v === null || v === undefined || v === "") return;
-      if (f.dynamicId) ticketFields.push({ id: String(v.id), value: v.value });  // id depends on the group
-      else ticketFields.push({ id: String(f.id), value: v });
+      var id = String(f.dynamicId ? v.id : f.id);  // a dynamic id depends on the group
+      ticketFields.push({ id: id, value: f.dynamicId ? v.value : v });
+      fieldNames[id] = f.name;
     });
 
     var metadata = { source: "prechat_form", product_group: group.label, product_group_id: group.id,
@@ -317,7 +401,8 @@ window.ZendeskPrechatForms = {"source":"RT webform createmeta snapshot (apps/cus
     var lines = ["Product group: " + group.label];
     answers.forEach(function (a) { lines.push(a.label + ": " + a.display); });
     lines.push("Problem: " + message);
-    return { group: group.id, ticketFields: ticketFields, metadata: metadata, prompt: lines.join("\n") };
+    return { group: group.id, ticketFields: ticketFields, fieldNames: fieldNames, metadata: metadata,
+             prompt: lines.join("\n") };
   }
 
   // ------------------------------------------------------------------ form UI

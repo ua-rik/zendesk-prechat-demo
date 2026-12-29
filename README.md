@@ -15,6 +15,11 @@ form summary sent as the visitor's first message.
 * `index.html`: links to all product pages.
 * `<group>.html`: one page per product group; only the `data-group` value differs.
 * `prechat.js`: all logic and the product data; generated, do not edit by hand.
+* The panel on the right of each product page shows what happens: `product_group`, the form values
+  as they are typed, the ticket fields and metadata sent to Zendesk, the first message, and every
+  action (zE calls, callbacks, widget events). It is demo-only and lives in the page HTML.
+* After the widget opens, the script waits for the AI agent's greeting, then sends the form
+  summary into that conversation (`sendMessage`). If the visitor writes first, nothing is sent.
 
 Script attributes: `data-group` (omit: the visitor picks the group), `data-widget-key`
 (default: production Corel widget), `data-account` (`production` or `sandbox` field ids).

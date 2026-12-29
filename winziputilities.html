@@ -10,6 +10,91 @@
 <h1>WinZip Utilities</h1>
 <p>Need help with WinZip Utilities? Our support team is here for you.</p>
 <p><a href="#" data-prechat-open>Contact support</a></p>
+<!-- Debug panel: what the pre-chat script does. Not needed on a real site. -->
+<style>
+#zp-debug{position:fixed;top:0;right:0;width:420px;height:100%;overflow:auto;box-sizing:border-box;padding:8px;border-left:1px solid #999;background:#f7f7f7;font:12px/1.35 monospace}
+#zp-debug h2{font-size:13px;margin:12px 0 4px}
+#zp-debug table{border-collapse:collapse;width:100%}
+#zp-debug td{border:1px solid #ccc;padding:2px 4px;vertical-align:top;word-break:break-word}
+#zp-debug pre{white-space:pre-wrap;word-break:break-word;margin:0}
+body{margin-right:440px}
+</style>
+<aside id="zp-debug">
+<b>Debug panel</b> · mode: <span id="zp-mode"></span> · <a id="zp-toggle" href="#"></a>
+<h2>Page</h2>
+<table><tr><td>product_group</td><td id="zp-group"></td></tr></table>
+<h2>Form (live)</h2>
+<table id="zp-form"><tr><td>form not opened yet</td></tr></table>
+<h2>Ticket fields (conversationFields)</h2>
+<table id="zp-fields"><tr><td>sent on Start chat</td></tr></table>
+<h2>Metadata (conversationMetadata)</h2>
+<table id="zp-meta"><tr><td>sent on Start chat</td></tr></table>
+<h2>First message</h2>
+<pre id="zp-prompt">-</pre>
+<h2>Actions</h2>
+<table id="zp-log"></table>
+</aside>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var dry = /(^|[?&])prechat=dry(&|$)/.test(location.search.slice(1));
+  $("zp-mode").textContent = dry ? "dry run (no Zendesk)" : "live (production widget)";
+  $("zp-toggle").textContent = dry ? "switch to live" : "switch to dry run";
+  $("zp-toggle").href = dry ? location.pathname : location.pathname + "?prechat=dry";
+  $("zp-group").textContent = "winziputilities";
+
+  function rows(table, pairs) {
+    table.innerHTML = "";
+    pairs.forEach(function (p) {
+      var tr = table.insertRow();
+      p.forEach(function (v) { tr.insertCell().textContent = v === undefined ? "" : String(v); });
+    });
+  }
+  function short(d) {
+    if (d === undefined) return "";
+    var s = typeof d === "string" ? d : JSON.stringify(d);
+    return s.length > 300 ? s.slice(0, 300) + "…" : s;
+  }
+
+  window.addEventListener("zendesk-prechat", function (e) {
+    var d = e.detail;
+    var tr = $("zp-log").insertRow();
+    tr.insertCell().textContent = d.time.toTimeString().slice(0, 8);
+    tr.insertCell().textContent = d.kind;
+    tr.insertCell().textContent = d.kind === "payload" ? "(see tables above)" : short(d.detail);
+    if (d.kind === "payload") {
+      var p = d.detail;
+      rows($("zp-fields"), [["id", "field", "value"]].concat(p.ticketFields.map(function (f) {
+        return [f.id, (p.fieldNames || {})[f.id], f.value];
+      })));
+      rows($("zp-meta"), [["key", "value"]].concat(Object.keys(p.metadata).map(function (k) { return [k, p.metadata[k]]; })));
+      $("zp-prompt").textContent = p.prompt;
+    }
+  });
+
+  function readForm() {
+    var form = document.querySelector(".zp-form");
+    if (!form) return;
+    var out = [];
+    form.querySelectorAll(".zp-field").forEach(function (w) {
+      if (w.hidden) return;
+      var input = w.querySelector("input, select, textarea");
+      var label = w.querySelector(".zp-label").textContent.replace(" (optional)", "");
+      var v = input.type === "checkbox" ? (input.checked ? "yes" : "") :
+              input.tagName === "SELECT" && input.selectedIndex > 0 ? input.options[input.selectedIndex].text + " [" + input.value + "]" :
+              input.tagName === "SELECT" ? "" : input.value;
+      out.push([label, v]);
+    });
+    rows($("zp-form"), out);
+  }
+  document.addEventListener("input", readForm);
+  document.addEventListener("change", function () { setTimeout(readForm, 0); });  // after dependent selects refresh
+  document.addEventListener("click", function (e) {
+    if (e.target.closest && e.target.closest("[data-prechat-open]")) setTimeout(readForm, 0);
+  });
+})();
+</script>
+
 <script src="prechat.js" data-group="winziputilities" defer></script>
 </body>
 </html>
