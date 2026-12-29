@@ -4,31 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Corel Painter support</title>
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="prechat.css">
 </head>
 <body>
+<main>
 <p><a href="index.html">All products</a></p>
 <h1>Corel Painter</h1>
 <p>Need help with Corel Painter? Our support team is here for you.</p>
-<p><a href="#" data-prechat-open>Contact support</a></p>
-<hr>
+<p><a class="cta" href="#" data-prechat-open>Contact support</a></p>
 <h2>Add this chat to your page</h2>
-<p>Paste the code where the link should appear. The link opens the form; the script loads it.</p>
-<pre id="embed-code">&lt;p&gt;&lt;a href=&quot;#&quot; data-prechat-open&gt;Contact support&lt;/a&gt;&lt;/p&gt;
+<p>Paste the code where the link should appear. The script builds the form; the look comes only from CSS (<code>.zp-*</code> classes, see prechat.css).</p>
+<pre id="embed-code">&lt;!-- Optional default look; your designers can replace it with their own CSS --&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://ua-rik.github.io/zendesk-prechat-demo/prechat.css&quot;&gt;
+
+&lt;p&gt;&lt;a href=&quot;#&quot; data-prechat-open&gt;Contact support&lt;/a&gt;&lt;/p&gt;
 &lt;script src=&quot;https://ua-rik.github.io/zendesk-prechat-demo/prechat.js&quot; data-group=&quot;painterartist&quot; defer&gt;&lt;/script&gt;</pre>
-<button type="button" onclick="navigator.clipboard.writeText(document.getElementById('embed-code').textContent);this.textContent='Copied'">Copy</button>
+<button type="button" class="copy" onclick="navigator.clipboard.writeText(document.getElementById('embed-code').textContent);this.textContent='Copied'">Copy</button>
+</main>
 <!-- Debug panel: what the pre-chat script does. Not needed on a real site. -->
-<style>
-#zp-debug{position:fixed;top:0;right:0;width:420px;height:100%;overflow:auto;box-sizing:border-box;padding:8px;border-left:1px solid #999;background:#f7f7f7;font:12px/1.35 monospace}
-#zp-debug h2{font-size:13px;margin:12px 0 4px}
-#zp-debug table{border-collapse:collapse;width:100%}
-#zp-debug td{border:1px solid #ccc;padding:2px 4px;vertical-align:top;word-break:break-word}
-#zp-debug pre{white-space:pre-wrap;word-break:break-word;margin:0}
-body{margin-right:440px}
-</style>
 <aside id="zp-debug">
 <b>Debug panel</b> · mode: <span id="zp-mode"></span> · <a id="zp-toggle" href="#"></a>
 <h2>Page</h2>
-<table><tr><td>product_group</td><td id="zp-group"></td></tr></table>
+<table><tr><td>data-group</td><td id="zp-group"></td></tr><tr><td>product_group</td><td id="zp-pgroup"></td></tr></table>
 <h2>Form (live)</h2>
 <table id="zp-form"><tr><td>form not opened yet</td></tr></table>
 <h2>Ticket fields (conversationFields)</h2>
@@ -48,6 +46,7 @@ body{margin-right:440px}
   $("zp-toggle").textContent = dry ? "switch to live" : "switch to dry run";
   $("zp-toggle").href = dry ? location.pathname : location.pathname + "?prechat=dry";
   $("zp-group").textContent = "painterartist";
+  $("zp-pgroup").textContent = "Corel Painter";
 
   function rows(table, pairs) {
     table.innerHTML = "";

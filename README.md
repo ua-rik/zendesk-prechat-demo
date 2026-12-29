@@ -15,6 +15,9 @@ form summary sent as the visitor's first message.
 * `index.html`: links to all product pages.
 * `<group>.html`: one page per product group; only the `data-group` value differs.
 * `prechat.js`: all logic and the product data; generated, do not edit by hand.
+* `prechat.css`: the form's look (optional). The script adds only bare popup layout at zero
+  specificity, so a site can use this file, change it, or style the `.zp-*` classes itself.
+* `site.css`: the demo pages and the debug panel only.
 * The panel on the right of each product page shows what happens: `product_group`, the form values
   as they are typed, the ticket fields and metadata sent to Zendesk, the first message, and every
   action (zE calls, callbacks, widget events). It is demo-only and lives in the page HTML.

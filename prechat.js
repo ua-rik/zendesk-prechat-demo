@@ -666,27 +666,26 @@ window.ZendeskPrechatForms = {"source":"RT webform createmeta snapshot (apps/cus
  * Page URL: ?prechat=dry runs without Zendesk; every zE call goes to the browser console.
  *
  * Any element with data-prechat-open opens the form; so does ZendeskPrechat.openForm().
+ * Look: link prechat.css (or your own CSS for the .zp-* classes); the script adds only bare layout.
  */
 (function () {
   "use strict";
 
   var DEFAULT_WIDGET_KEY = "33dc8137-b31c-45e4-aef3-d192f737ce83";  // production, brand Corel
+  /*
+   * Bare layout only, at zero specificity (:where), so the popup works without any CSS and
+   * every rule in prechat.css or the site's own CSS overrides it.
+   */
   var CSS = [
-    ".zp-overlay{position:fixed;inset:0;z-index:999990;background:rgba(0,0,0,.4);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 12px}",
-    ".zp-overlay[hidden]{display:none}",
-    ".zp-dialog{position:relative;background:#fff;color:#000;max-width:460px;width:100%;padding:16px;font:14px/1.4 sans-serif}",
-    ".zp-close{position:absolute;top:6px;right:8px;border:0;background:none;font-size:22px;cursor:pointer}",
-    ".zp-form{display:grid;gap:10px}",
-    ".zp-form [hidden]{display:none!important}",
-    ".zp-dynamic{display:grid;gap:10px}",
-    ".zp-field{display:grid;gap:2px}",
-    ".zp-label{font-weight:bold}",
-    ".zp-input{width:100%;box-sizing:border-box;padding:4px;font:inherit}",
-    ".zp-textarea{min-height:70px}",
-    ".zp-error,.zp-form-error{color:#b00;font-size:12px}",
-    ".zp-error:empty,.zp-form-error:empty{display:none}",
-    ".zp-button{padding:6px 12px;font:inherit;cursor:pointer}",
-    ".zp-title{font-weight:bold;font-size:16px;padding-right:24px}"
+    ":where(.zp-overlay){position:fixed;inset:0;z-index:999990;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 12px;background:rgba(0,0,0,.4)}",
+    ":where(.zp-overlay)[hidden],:where(.zp-form) [hidden]{display:none!important}",
+    ":where(.zp-dialog){position:relative;box-sizing:border-box;width:100%;max-width:460px;padding:16px;background:#fff;color:#000}",
+    ":where(.zp-close){position:absolute;top:6px;right:8px;border:0;background:none;font-size:22px;line-height:1;cursor:pointer}",
+    ":where(.zp-form){display:grid;gap:10px}",
+    ":where(.zp-dynamic){display:grid;gap:10px}",
+    ":where(.zp-field){display:grid;gap:2px}",
+    ":where(.zp-input){box-sizing:border-box;width:100%}",
+    ":where(.zp-error,.zp-form-error):empty{display:none}"
   ].join("\n");
 
   var script = document.currentScript;
@@ -704,7 +703,7 @@ window.ZendeskPrechatForms = {"source":"RT webform createmeta snapshot (apps/cus
   function build() {
     var style = document.createElement("style");
     style.textContent = CSS;
-    document.head.appendChild(style);
+    document.head.insertBefore(style, document.head.firstChild);  // first, so page CSS comes later
 
     var overlay = document.createElement("div");
     overlay.className = "zp-overlay";

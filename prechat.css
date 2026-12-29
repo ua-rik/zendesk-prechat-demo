@@ -1,0 +1,82 @@
+/*
+ * Pre-chat form: default look. Optional: copy this file, change it, or replace it with your own.
+ * prechat.js itself only sets the bare layout of the popup (at zero specificity), so any rule
+ * here or in your site CSS wins.
+ *
+ * Elements (all classes start with zp-):
+ *   .zp-overlay      full-screen backdrop of the popup
+ *   .zp-dialog       the popup box
+ *   .zp-close        close button (x)
+ *   .zp-form         the form; .zp-title (heading), .zp-badge (product group name)
+ *   .zp-field        one field: .zp-label + .zp-input (input, select, textarea) + .zp-error
+ *   .zp-invalid      added to .zp-field when its value is wrong
+ *   .zp-textarea     multi-line inputs (.zp-small for the short ones)
+ *   .zp-checkbox     checkbox inputs
+ *   .zp-form-error   error for the whole form
+ *   .zp-button       "Start chat"
+ */
+:root {  /* theme variables: override them here, or on .zp-overlay / .zp-form */
+  --zp-primary: #0b6b3a;
+  --zp-on-primary: #ffffff;
+  --zp-bg: #ffffff;
+  --zp-text: #1d2420;
+  --zp-muted: #5d6b63;
+  --zp-border: #c9d2cd;
+  --zp-error: #b42318;
+  --zp-radius: 8px;
+  --zp-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+.zp-overlay { background: rgba(0, 0, 0, .45); font-family: var(--zp-font); }
+.zp-form { font-family: var(--zp-font); }
+.zp-dialog {
+  max-width: 460px;
+  padding: 20px;
+  border-radius: var(--zp-radius);
+  background: var(--zp-bg);
+  color: var(--zp-text);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, .25);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.zp-close { color: var(--zp-muted); }
+.zp-form { display: grid; gap: 12px; }
+.zp-dynamic { display: grid; gap: 12px; }
+.zp-title { font-size: 18px; font-weight: 600; }
+.zp-badge {
+  justify-self: start;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--zp-primary);
+  color: var(--zp-on-primary);
+  font-size: 12px;
+  font-weight: 600;
+}
+.zp-field { display: grid; gap: 4px; }
+.zp-label { font-size: 13px; font-weight: 600; }
+.zp-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid var(--zp-border);
+  border-radius: 6px;
+  background: var(--zp-bg);
+  color: inherit;
+  font: inherit;
+}
+.zp-input:focus { outline: 2px solid var(--zp-primary); outline-offset: -1px; }
+.zp-textarea { min-height: 80px; resize: vertical; }
+.zp-textarea.zp-small { min-height: 48px; }
+.zp-checkbox { justify-self: start; width: 18px; height: 18px; }
+.zp-error, .zp-form-error { color: var(--zp-error); font-size: 12px; }
+.zp-invalid .zp-input { border-color: var(--zp-error); }
+.zp-button {
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--zp-primary);
+  color: var(--zp-on-primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.zp-button:disabled { opacity: .7; cursor: default; }
