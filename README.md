@@ -13,7 +13,9 @@ conversation metadata (`conversationMetadata`) and opens the native Zendesk Web 
 form summary sent as the visitor's first message.
 
 * `index.html`: links to all product pages.
-* `<group>.html`: one page per product group; only the `data-group` value differs.
+* `<product_group>.html`: one page per product group; only the `data-group` value differs.
+  `data-group` takes the product_group code (`cdgs`, `wz`, `psp`, ...), and the same code is
+  sent to Zendesk as `metadata.product_group`.
 * `prechat.js`: all logic and the product data; generated, do not edit by hand.
 * `prechat.css`: the form's look (optional). The script adds only bare popup layout at zero
   specificity, so a site can use this file, change it, or style the `.zp-*` classes itself.
@@ -31,4 +33,4 @@ Add `?prechat=dry` to a page URL to run without Zendesk (calls go to the browser
 The widget is the **production** Corel widget: a submitted form starts a real chat and ticket.
 The site's domain must be allowed in the widget's security settings in Zendesk Admin Center.
 
-Product groups: `winzip` (WinZip), `winziputilities` (WinZip Utilities), `coreldraw` (CorelDRAW), `paintshoppro` (PaintShop Pro), `painterartist` (Corel Painter), `videostudiopro` (VideoStudio), `aftershotpro` (AfterShot Pro), `wordperfect` (WordPerfect), `photomirage` (PhotoMirage), `gravit` (Gravit Designer), `roxio` (Roxio), `pinnacle` (Pinnacle), `windvdpro` (WinDVD), `simplestar` (SimpleStar), `reviversoft` (ReviverSoft), `corel` (Corel (other)).
+product_group codes: `wz` (WinZip), `wzu` (WinZip Utilities), `cdgs` (CorelDRAW), `psp` (PaintShop Pro), `painter` (Corel Painter), `vs` (VideoStudio), `asp` (AfterShot Pro), `wp` (WordPerfect), `pm` (PhotoMirage), `gravit` (Gravit Designer), `roxio` (Roxio), `pinnacle` (Pinnacle), `windvd` (WinDVD), `simplestar` (SimpleStar), `reviversoft` (ReviverSoft), `corel` (Corel (other)).

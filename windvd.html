@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VideoStudio support</title>
+<title>WinDVD support</title>
 <link rel="stylesheet" href="site.css">
 <link rel="stylesheet" href="prechat.css">
 </head>
 <body>
 <main>
 <p><a href="index.html">All products</a></p>
-<h1>VideoStudio</h1>
-<p>Need help with VideoStudio? Our support team is here for you.</p>
+<h1>WinDVD</h1>
+<p>Need help with WinDVD? Our support team is here for you.</p>
 <p><a class="cta" href="#" data-prechat-open>Contact support</a></p>
 <h2>Add this chat to your page</h2>
 <p>Paste the code where the link should appear. The script builds the form; the look comes only from CSS (<code>.zp-*</code> classes, see prechat.css).</p>
@@ -19,14 +19,14 @@
 &lt;link rel=&quot;stylesheet&quot; href=&quot;https://ua-rik.github.io/zendesk-prechat-demo/prechat.css&quot;&gt;
 
 &lt;p&gt;&lt;a href=&quot;#&quot; data-prechat-open&gt;Contact support&lt;/a&gt;&lt;/p&gt;
-&lt;script src=&quot;https://ua-rik.github.io/zendesk-prechat-demo/prechat.js&quot; data-group=&quot;videostudiopro&quot; defer&gt;&lt;/script&gt;</pre>
+&lt;script src=&quot;https://ua-rik.github.io/zendesk-prechat-demo/prechat.js&quot; data-group=&quot;windvd&quot; defer&gt;&lt;/script&gt;</pre>
 <button type="button" class="copy" onclick="navigator.clipboard.writeText(document.getElementById('embed-code').textContent);this.textContent='Copied'">Copy</button>
 </main>
 <!-- Debug panel: what the pre-chat script does. Not needed on a real site. -->
 <aside id="zp-debug">
 <b>Debug panel</b> · mode: <span id="zp-mode"></span> · <a id="zp-toggle" href="#"></a>
 <h2>Page</h2>
-<table><tr><td>data-group</td><td id="zp-group"></td></tr><tr><td>product_group</td><td id="zp-pgroup"></td></tr></table>
+<table><tr><td>product_group (data-group)</td><td id="zp-group"></td></tr></table>
 <h2>Form (live)</h2>
 <table id="zp-form"><tr><td>form not opened yet</td></tr></table>
 <h2>Ticket fields (conversationFields)</h2>
@@ -45,8 +45,7 @@
   $("zp-mode").textContent = dry ? "dry run (no Zendesk)" : "live (production widget)";
   $("zp-toggle").textContent = dry ? "switch to live" : "switch to dry run";
   $("zp-toggle").href = dry ? location.pathname : location.pathname + "?prechat=dry";
-  $("zp-group").textContent = "videostudiopro";
-  $("zp-pgroup").textContent = "VideoStudio";
+  $("zp-group").textContent = "windvd";
 
   function rows(table, pairs) {
     table.innerHTML = "";
@@ -100,6 +99,6 @@
 })();
 </script>
 
-<script src="prechat.js" data-group="videostudiopro" defer></script>
+<script src="prechat.js" data-group="windvd" defer></script>
 </body>
 </html>

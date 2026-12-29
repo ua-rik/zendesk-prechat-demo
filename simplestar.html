@@ -26,7 +26,7 @@
 <aside id="zp-debug">
 <b>Debug panel</b> · mode: <span id="zp-mode"></span> · <a id="zp-toggle" href="#"></a>
 <h2>Page</h2>
-<table><tr><td>data-group</td><td id="zp-group"></td></tr><tr><td>product_group</td><td id="zp-pgroup"></td></tr></table>
+<table><tr><td>product_group (data-group)</td><td id="zp-group"></td></tr></table>
 <h2>Form (live)</h2>
 <table id="zp-form"><tr><td>form not opened yet</td></tr></table>
 <h2>Ticket fields (conversationFields)</h2>
@@ -46,7 +46,6 @@
   $("zp-toggle").textContent = dry ? "switch to live" : "switch to dry run";
   $("zp-toggle").href = dry ? location.pathname : location.pathname + "?prechat=dry";
   $("zp-group").textContent = "simplestar";
-  $("zp-pgroup").textContent = "SimpleStar";
 
   function rows(table, pairs) {
     table.innerHTML = "";

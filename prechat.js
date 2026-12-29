@@ -372,8 +372,18 @@ window.ZendeskPrechatForms = {"source":"RT webform createmeta snapshot (apps/cus
   }
 
   // ------------------------------------------------------------------ payload
-  // metadata.product_group: a fixed code where one is agreed, else the group label.
-  var PRODUCT_GROUP_CODES = { coreldraw: "cdgs" };
+  /*
+   * product_group codes: the one public parameter. Pages pass it as data-group / {group},
+   * and it is sent to Zendesk as metadata.product_group. Keys are the internal form ids
+   * (RT webform group names); the old ids are still accepted as data-group.
+   */
+  var PRODUCT_GROUP_CODES = {
+    winzip: "wz", winziputilities: "wzu", coreldraw: "cdgs", paintshoppro: "psp", painterartist: "painter",
+    videostudiopro: "vs", aftershotpro: "asp", wordperfect: "wp", photomirage: "pm", gravit: "gravit",
+    roxio: "roxio", pinnacle: "pinnacle", windvdpro: "windvd", simplestar: "simplestar",
+    reviversoft: "reviversoft", corel: "corel"
+  };
+  function codeOf(id) { return PRODUCT_GROUP_CODES[id] || id; }
 
   function slug(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, ""); }
 
@@ -393,8 +403,7 @@ window.ZendeskPrechatForms = {"source":"RT webform createmeta snapshot (apps/cus
       fieldNames[id] = f.name;
     });
 
-    var metadata = { source: "prechat_form", product_group: PRODUCT_GROUP_CODES[group.id] || group.label,
-                     product_group_id: group.id,
+    var metadata = { source: "prechat_form", product_group: codeOf(group.id),
                      customer_name: name, customer_email: email };
     answers.forEach(function (a) {
       var key = slug(a.label) || slug(a.id);
@@ -437,7 +446,10 @@ window.ZendeskPrechatForms = {"source":"RT webform createmeta snapshot (apps/cus
   function isSelect(f) { return f.type === "select" || !!f.parents; }
 
   function groups() { return (window.ZendeskPrechatForms || { groups: [] }).groups; }
-  function findGroup(id) { return groups().filter(function (g) { return g.id === id; })[0] || null; }
+  /* By product_group code (cdgs) or internal form id (coreldraw). */
+  function findGroup(id) {
+    return groups().filter(function (g) { return codeOf(g.id) === id || g.id === id; })[0] || null;
+  }
 
   function PrechatForm(container, opts) {
     opts = opts || {};
@@ -647,7 +659,8 @@ window.ZendeskPrechatForms = {"source":"RT webform createmeta snapshot (apps/cus
       return this;
     },
     mount: function (container, opts) { return new PrechatForm(container, opts); },
-    groups: function () { return groups().map(function (g) { return { id: g.id, label: g.label }; }); },
+    /* [{code, label}]: code is the product_group value to use as data-group. */
+    groups: function () { return groups().map(function (g) { return { code: codeOf(g.id), id: g.id, label: g.label }; }); },
     buildPayload: buildPayload,
     FIELD_SETS: FIELD_SETS
   };
